@@ -1,0 +1,612 @@
+{% comment %}
+  Section Produits Compacte - Design moderne et responsive avec boutons animés
+{% endcomment %}
+
+<div class="compact-product-section" style="background: {{ section.settings.background_color }}; padding: {{ section.settings.padding_top }}px 20px {{ section.settings.padding_bottom }}px;">
+  <div class="container" style="max-width: 1200px; margin: 0 auto; width: 100%;">
+    {% if section.settings.title != blank %}
+      <h2 class="section-title" style="text-align: center; font-family: {{ section.settings.title_font }}; color: {{ section.settings.title_color }}; margin-bottom: 40px; font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 400; letter-spacing: 0.5px;">
+        {{ section.settings.title }}
+      </h2>
+    {% endif %}
+
+    <div class="product-compact-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: clamp(15px, 3vw, 25px); margin: 0 auto;">
+      {% if section.blocks.size > 0 %}
+        {% for block in section.blocks %}
+          {% assign product = block.settings.product %}
+          {% if product != blank %}
+            <div class="product-compact-card" style="background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.06); transition: all 0.3s ease; position: relative; border: 1px solid #f0f0f0;">
+              
+              <div class="product-compact-image" style="position: relative; overflow: hidden; aspect-ratio: 1; background: #fafafa;">
+                {% if product.featured_media %}
+                  <img src="{{ product.featured_media | img_url: '400x400' }}" 
+                       alt="{{ product.title | escape }}" 
+                       loading="lazy"
+                       style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease;">
+                {% else %}
+                  <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); display: flex; align-items: center; justify-content: center; color: #adb5bd;">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity: 0.4;">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                      <circle cx="8.5" cy="8.5" r="1.5"/>
+                      <polyline points="21,15 16,10 5,21"/>
+                    </svg>
+                  </div>
+                {% endif %}
+                
+                {% if product.compare_at_price > product.price %}
+                  <div class="sale-badge-compact" style="position: absolute; top: 8px; right: 8px; background: #e74c3c; color: white; padding: 3px 8px; border-radius: 12px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px;">
+                    -{{ product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price | round }}%
+                  </div>
+                {% endif %}
+              </div>
+              
+              <div class="product-compact-info" style="padding: 16px 14px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                <h3 class="product-compact-title" style="font-size: 0.95rem; font-weight: 600; margin-bottom: 6px; color: #333333; line-height: 1.2; height: 38px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                  {{ product.title }}
+                </h3>
+                
+                <div class="product-compact-price" style="margin-bottom: 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                  {% if product.compare_at_price > product.price %}
+                    <span class="price-compare-compact" style="text-decoration: line-through; color: #bdc3c7; font-size: 0.75rem; font-weight: 400;">
+                      {{ product.compare_at_price | money }}
+                    </span>
+                  {% endif %}
+                  <span class="price-current-compact" style="font-size: 0.9rem; font-weight: 700; color: #333333;">
+                    {{ product.price | money }}
+                  </span>
+                </div>
+                
+                <div class="product-compact-actions" style="display: flex; gap: 8px; width: 100%;">
+                  <form action="/cart/add" method="post" enctype="multipart/form-data" class="add-to-cart-form" style="flex: 1;">
+                    <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+                    <button type="submit" data-tooltip="Ajouter au panier" class="btn-panier">
+                      <div class="button-wrapper">
+                        <div class="text">Panier</div>
+                        <span class="icon">
+                          <svg viewBox="0 0 16 16" fill="currentColor" height="16" width="16">
+                            <path d="M0 2.5A.5.5 0 0 1 .5 2H2a.5.5 0 0 1 .485.379L2.89 4H14.5a.5.5 0 0 1 .485.621l-1.5 6A.5.5 0 0 1 13 11H4a.5.5 0 0 1-.485-.379L1.61 3H.5a.5.5 0 0 1-.5-.5zM3.14 5l1.25 5h8.22l1.25-5H3.14zM5 13a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm-2 1a2 2 0 1 1 4 0 2 2 0 0 1-4 0zm9-1a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm-2 1a2 2 0 1 1 4 0 2 2 0 0 1-4 0z"/>
+                          </svg>
+                        </span>
+                      </div>
+                    </button>
+                  </form>
+                  
+                  <a href="{{ product.url }}" data-tooltip="Plus d'informations" class="btn-savoir-plus">
+                    <div class="button-wrapper">
+                      <div class="text">Détails</div>
+                      <span class="icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" height="16" width="16">
+                          <circle cx="12" cy="12" r="10"/>
+                          <path d="M12 16v-4"/>
+                          <path d="M12 8h.01"/>
+                        </svg>
+                      </span>
+                    </div>
+                  </a>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      {% else %}
+        {% comment %} Fallback avec produits récents {% endcomment %}
+        {% assign products_to_show = collections.all.products | limit: 6 %}
+        {% for product in products_to_show %}
+          <div class="product-compact-card" style="background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.06); transition: all 0.3s ease; position: relative; border: 1px solid #f0f0f0;">
+            
+            <div class="product-compact-image" style="position: relative; overflow: hidden; aspect-ratio: 1; background: #fafafa;">
+              {% if product.featured_media %}
+                <img src="{{ product.featured_media | img_url: '400x400' }}" 
+                     alt="{{ product.title | escape }}" 
+                     loading="lazy"
+                     style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease;">
+              {% else %}
+                <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); display: flex; align-items: center; justify-content: center; color: #adb5bd;">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity: 0.4;">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21,15 16,10 5,21"/>
+                  </svg>
+                </div>
+              {% endif %}
+              
+              {% if product.compare_at_price > product.price %}
+                <div class="sale-badge-compact" style="position: absolute; top: 8px; right: 8px; background: #e74c3c; color: white; padding: 3px 8px; border-radius: 12px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px;">
+                  -{{ product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price | round }}%
+                </div>
+              {% endif %}
+            </div>
+            
+            <div class="product-compact-info" style="padding: 16px 14px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+              <h3 class="product-compact-title" style="font-size: 0.95rem; font-weight: 600; margin-bottom: 6px; color: #333333; line-height: 1.2; height: 38px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                {{ product.title }}
+              </h3>
+              
+              <div class="product-compact-price" style="margin-bottom: 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                {% if product.compare_at_price > product.price %}
+                  <span class="price-compare-compact" style="text-decoration: line-through; color: #bdc3c7; font-size: 0.75rem; font-weight: 400;">
+                    {{ product.compare_at_price | money }}
+                  </span>
+                {% endif %}
+                <span class="price-current-compact" style="font-size: 0.9rem; font-weight: 700; color: #333333;">
+                  {{ product.price | money }}
+                </span>
+              </div>
+              
+              <div class="product-compact-actions" style="display: flex; gap: 8px; width: 100%;">
+                <form action="/cart/add" method="post" enctype="multipart/form-data" class="add-to-cart-form" style="flex: 1;">
+                  <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+                  <button type="submit" data-tooltip="Ajouter au panier" class="btn-panier">
+                    <div class="button-wrapper">
+                      <div class="text">Panier</div>
+                      <span class="icon">
+                        <svg viewBox="0 0 16 16" fill="currentColor" height="16" width="16">
+                          <path d="M0 2.5A.5.5 0 0 1 .5 2H2a.5.5 0 0 1 .485.379L2.89 4H14.5a.5.5 0 0 1 .485.621l-1.5 6A.5.5 0 0 1 13 11H4a.5.5 0 0 1-.485-.379L1.61 3H.5a.5.5 0 0 1-.5-.5zM3.14 5l1.25 5h8.22l1.25-5H3.14zM5 13a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm-2 1a2 2 0 1 1 4 0 2 2 0 0 1-4 0zm9-1a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm-2 1a2 2 0 1 1 4 0 2 2 0 0 1-4 0z"/>
+                        </svg>
+                      </span>
+                    </div>
+                  </button>
+                </form>
+                
+                <a href="{{ product.url }}" data-tooltip="Plus d'informations" class="btn-savoir-plus">
+                  <div class="button-wrapper">
+                    <div class="text">Détails</div>
+                    <span class="icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" height="16" width="16">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 16v-4"/>
+                        <path d="M12 8h.01"/>
+                      </svg>
+                    </span>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Form styling for add to cart */
+  .add-to-cart-form {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Styles pour bouton Panier */
+  .btn-panier {
+    --width: 100%;
+    --height: 35px;
+    --tooltip-height: 30px;
+    --tooltip-width: 120px;
+    --gap-between-tooltip-to-button: 18px;
+    --button-color: #f5d800;
+    --tooltip-color: #fff;
+    width: var(--width);
+    height: var(--height);
+    background: var(--button-color);
+    position: relative;
+    text-align: center;
+    border-radius: 8px;
+    font-family: "Arial", sans-serif;
+    transition: background 0.3s;
+    border: none;
+    cursor: pointer;
+    flex: 1;
+    display: block;
+  }
+
+  .btn-panier::before {
+    position: absolute;
+    content: attr(data-tooltip);
+    width: var(--tooltip-width);
+    height: var(--tooltip-height);
+    background-color: #555;
+    font-size: 0.8rem;
+    color: #fff;
+    border-radius: 6px;
+    line-height: var(--tooltip-height);
+    bottom: calc(var(--height) + var(--gap-between-tooltip-to-button) + 10px);
+    left: calc(50% - var(--tooltip-width) / 2);
+  }
+
+  .btn-panier::after {
+    position: absolute;
+    content: '';
+    width: 0;
+    height: 0;
+    border: 8px solid transparent;
+    border-top-color: #555;
+    left: calc(50% - 8px);
+    bottom: calc(100% + var(--gap-between-tooltip-to-button) - 8px);
+  }
+
+  .btn-panier::after, .btn-panier::before {
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.5s;
+  }
+
+  .btn-panier .text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .btn-panier .button-wrapper, .btn-panier .text, .btn-panier .icon {
+    overflow: hidden;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    left: 0;
+    top: 0;
+    color: #333333;
+  }
+
+  .btn-panier .text {
+    top: 0;
+  }
+
+  .btn-panier .text, .btn-panier .icon {
+    transition: top 0.5s;
+  }
+
+  .btn-panier .icon {
+    color: #fff;
+    top: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-panier .icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .btn-panier:hover {
+    background: #333333;
+  }
+
+  .btn-panier:hover .text {
+    top: -100%;
+  }
+
+  .btn-panier:hover .icon {
+    top: 0;
+  }
+
+  .btn-panier:hover:before, .btn-panier:hover:after {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .btn-panier:hover:after {
+    bottom: calc(var(--height) + var(--gap-between-tooltip-to-button) - 16px);
+  }
+
+  .btn-panier:hover:before {
+    bottom: calc(var(--height) + var(--gap-between-tooltip-to-button));
+  }
+
+  /* Styles pour bouton En savoir plus */
+  .btn-savoir-plus {
+    --width: 100%;
+    --height: 35px;
+    --tooltip-height: 30px;
+    --tooltip-width: 130px;
+    --gap-between-tooltip-to-button: 18px;
+    --button-color: transparent;
+    --tooltip-color: #fff;
+    width: var(--width);
+    height: var(--height);
+    background: var(--button-color);
+    border: 1px solid #ddd;
+    position: relative;
+    text-align: center;
+    border-radius: 8px;
+    font-family: "Arial", sans-serif;
+    transition: all 0.3s;
+    text-decoration: none;
+    flex: 1;
+    display: block;
+  }
+
+  .btn-savoir-plus::before {
+    position: absolute;
+    content: attr(data-tooltip);
+    width: var(--tooltip-width);
+    height: var(--tooltip-height);
+    background-color: #555;
+    font-size: 0.8rem;
+    color: #fff;
+    border-radius: 6px;
+    line-height: var(--tooltip-height);
+    bottom: calc(var(--height) + var(--gap-between-tooltip-to-button) + 10px);
+    left: calc(50% - var(--tooltip-width) / 2);
+  }
+
+  .btn-savoir-plus::after {
+    position: absolute;
+    content: '';
+    width: 0;
+    height: 0;
+    border: 8px solid transparent;
+    border-top-color: #555;
+    left: calc(50% - 8px);
+    bottom: calc(100% + var(--gap-between-tooltip-to-button) - 8px);
+  }
+
+  .btn-savoir-plus::after, .btn-savoir-plus::before {
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.5s;
+  }
+
+  .btn-savoir-plus .text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .btn-savoir-plus .button-wrapper, .btn-savoir-plus .text, .btn-savoir-plus .icon {
+    overflow: hidden;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    left: 0;
+    color: #333333;
+  }
+
+  .btn-savoir-plus .text {
+    top: 0;
+  }
+
+  .btn-savoir-plus .text, .btn-savoir-plus .icon {
+    transition: top 0.5s;
+  }
+
+  .btn-savoir-plus .icon {
+    top: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-savoir-plus .icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .btn-savoir-plus:hover {
+    background: #333333;
+    border-color: #333333;
+  }
+
+  .btn-savoir-plus:hover .text, .btn-savoir-plus:hover .icon {
+    color: white;
+  }
+
+  .btn-savoir-plus:hover .text {
+    top: -100%;
+  }
+
+  .btn-savoir-plus:hover .icon {
+    top: 0;
+  }
+
+  .btn-savoir-plus:hover:before, .btn-savoir-plus:hover:after {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .btn-savoir-plus:hover:after {
+    bottom: calc(var(--height) + var(--gap-between-tooltip-to-button) - 16px);
+  }
+
+  .btn-savoir-plus:hover:before {
+    bottom: calc(var(--height) + var(--gap-between-tooltip-to-button));
+  }
+
+  /* Styles existants conservés */
+  .compact-product-section .product-compact-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+  }
+  
+  .compact-product-section .product-compact-card:hover .product-compact-image img {
+    transform: scale(1.05);
+  }
+  
+  .product-compact-description {
+    display: none !important;
+  }
+  
+  .compact-product-section .product-compact-card {
+    animation: fadeInUp 0.4s ease-out;
+  }
+  
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  /* Responsive pour mobile */
+  @media (max-width: 768px) {
+    .compact-product-section {
+      padding: 30px 15px !important;
+    }
+    
+    .compact-product-section .product-compact-grid {
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+    }
+    
+    .compact-product-section .product-compact-info {
+      padding: 12px 10px !important;
+    }
+    
+    .compact-product-section .product-compact-title {
+      font-size: 0.85rem !important;
+      height: 32px !important;
+    }
+    
+    .btn-panier, .btn-savoir-plus {
+      --height: 32px;
+      font-size: 0.75rem !important;
+    }
+
+    .btn-panier .text, .btn-savoir-plus .text {
+      font-size: 0.75rem !important;
+    }
+
+    .btn-panier .icon svg, .btn-savoir-plus .icon svg {
+      width: 16px !important;
+      height: 16px !important;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .compact-product-section .product-compact-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    
+    .compact-product-section .section-title {
+      margin-bottom: 25px !important;
+    }
+
+    .product-compact-actions {
+      gap: 6px !important;
+    }
+  }
+  
+  /* Optimisation pour grands écrans */
+  @media (min-width: 1200px) {
+    .compact-product-section .product-compact-grid {
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Section Produits Compacte",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Titre de la section",
+      "default": "Nos produits"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Couleur de fond",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Couleur du titre",
+      "default": "#333333"
+    },
+    {
+      "type": "select",
+      "id": "title_font",
+      "label": "Police du titre",
+      "options": [
+        {
+          "value": "system-ui, sans-serif",
+          "label": "Police système"
+        },
+        {
+          "value": "Georgia, serif",
+          "label": "Georgia"
+        },
+        {
+          "value": "'Inter', sans-serif",
+          "label": "Inter"
+        },
+        {
+          "value": "'Playfair Display', serif",
+          "label": "Playfair Display"
+        }
+      ],
+      "default": "system-ui, sans-serif"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "px",
+      "label": "Espacement haut",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "px",
+      "label": "Espacement bas",
+      "default": 50
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Produit",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Sélectionner un produit"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Section Produits Compacte",
+      "blocks": [
+        {
+          "type": "product"
+        },
+        {
+          "type": "product"
+        },
+        {
+          "type": "product"
+        },
+        {
+          "type": "product"
+        },
+        {
+          "type": "product"
+        },
+        {
+          "type": "product"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
