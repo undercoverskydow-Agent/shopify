@@ -1,0 +1,1097 @@
+{% comment %}
+  ============================================================
+  Hero Banner Section — Fully Customisable
+  Supports: image, self-hosted MP4, YouTube, or Vimeo
+  background. Overlay filter, text content, up to 2 CTA
+  buttons, responsive layout, WCAG accessibility.
+  ============================================================
+
+  YouTube / Vimeo notes:
+  - Paste the full watch URL or short URL, e.g.:
+      https://www.youtube.com/watch?v=XXXXXXXXXXX
+      https://youtu.be/XXXXXXXXXXX
+      https://vimeo.com/XXXXXXXXX
+  - The Liquid below extracts the video ID and builds the
+    embed URL with autoplay, mute, loop, and no controls.
+  - YouTube requires ?enablejsapi=1 for the JS pause toggle.
+  ============================================================
+{% endcomment %}
+
+{%- comment -%} ── Extract YouTube video ID from any YouTube URL ── {%- endcomment -%}
+{%- assign hb_yt_raw = section.settings.youtube_url -%}
+{%- assign hb_yt_id  = '' -%}
+{%- if hb_yt_raw contains 'youtu.be/' -%}
+  {%- assign hb_yt_id = hb_yt_raw | split: 'youtu.be/' | last | split: '?' | first | split: '&' | first -%}
+{%- elsif hb_yt_raw contains 'v=' -%}
+  {%- assign hb_yt_id = hb_yt_raw | split: 'v=' | last | split: '&' | first | split: '#' | first -%}
+{%- endif -%}
+
+{%- comment -%} ── Extract Vimeo video ID ── {%- endcomment -%}
+{%- assign hb_vi_raw = section.settings.vimeo_url -%}
+{%- assign hb_vi_id  = '' -%}
+{%- if hb_vi_raw contains 'vimeo.com/' -%}
+  {%- assign hb_vi_id = hb_vi_raw | split: 'vimeo.com/' | last | split: '?' | first | split: '/' | first -%}
+{%- endif -%}
+
+<style>
+  /* ── Google Fonts ── */
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500&display=swap');
+
+  /* ── Section Reset & Variables ── */
+  .hb-section-{{ section.id }} {
+    --hb-overlay-color:   {{ section.settings.overlay_color }};
+    --hb-overlay-opacity: {{ section.settings.overlay_opacity | divided_by: 100.0 }};
+    --hb-text-color:      {{ section.settings.text_color }};
+    --hb-accent:          {{ section.settings.accent_color }};
+    --hb-min-height:      {{ section.settings.section_height }}px;
+    --hb-content-align:   {{ section.settings.content_alignment }};
+    --hb-btn1-bg:         {{ section.settings.btn1_bg_color }};
+    --hb-btn1-text:       {{ section.settings.btn1_text_color }};
+    --hb-btn2-bg:         transparent;
+    --hb-btn2-text:       {{ section.settings.btn2_text_color }};
+    --hb-btn2-border:     {{ section.settings.btn2_border_color }};
+    font-family: 'Barlow', sans-serif;
+  }
+
+  /* ── Wrapper ── */
+  .hb-section-{{ section.id }} .hb-wrapper {
+    position: relative;
+    width: 100%;
+    min-height: var(--hb-min-height);
+    display: flex;
+    align-items: {{ section.settings.vertical_alignment }};
+    overflow: hidden;
+  }
+
+  /* ── Background Media ── */
+  .hb-section-{{ section.id }} .hb-media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .hb-section-{{ section.id }} .hb-media img,
+  .hb-section-{{ section.id }} .hb-media video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: {{ section.settings.media_focal_x }}% {{ section.settings.media_focal_y }}%;
+    display: block;
+  }
+
+  /* ── Overlay ── */
+  .hb-section-{{ section.id }} .hb-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background-color: var(--hb-overlay-color);
+    opacity: var(--hb-overlay-opacity);
+    {% if section.settings.overlay_gradient != blank %}
+      background: {{ section.settings.overlay_gradient }};
+    {% endif %}
+  }
+
+  /* ── Content Container ── */
+  .hb-section-{{ section.id }} .hb-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: {{ section.settings.content_max_width }}px;
+    padding: {{ section.settings.content_padding_v }}px {{ section.settings.content_padding_h }}px;
+    color: var(--hb-text-color);
+    text-align: var(--hb-content-align);
+    {% if section.settings.content_alignment == 'center' %}
+      margin: 0 auto;
+    {% elsif section.settings.content_alignment == 'right' %}
+      margin-left: auto;
+      margin-right: {{ section.settings.content_padding_h }}px;
+    {% else %}
+      margin-left: {{ section.settings.content_padding_h }}px;
+    {% endif %}
+  }
+
+  /* ── Pre-heading / eyebrow ── */
+  .hb-section-{{ section.id }} .hb-eyebrow {
+    display: inline-block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(11px, 1.2vw, 14px);
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--hb-accent);
+    margin-bottom: 14px;
+    {% if section.settings.eyebrow_tag_style %}
+      background: rgba(255,255,255,0.1);
+      border: 1px solid var(--hb-accent);
+      padding: 4px 14px;
+      border-radius: 2px;
+    {% endif %}
+  }
+
+  /* ── Heading ── */
+  .hb-section-{{ section.id }} .hb-heading {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp({{ section.settings.heading_size_mobile }}px, {{ section.settings.heading_size_fluid }}vw, {{ section.settings.heading_size_desktop }}px);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -0.01em;
+    margin: 0 0 18px;
+    text-transform: {{ section.settings.heading_transform }};
+  }
+
+  /* ── Accent bar below heading ── */
+  {% if section.settings.show_accent_bar %}
+  .hb-section-{{ section.id }} .hb-accent-bar {
+    display: block;
+    width: 60px;
+    height: 4px;
+    background: var(--hb-accent);
+    margin: 0 0 22px;
+    {% if section.settings.content_alignment == 'center' %}margin: 0 auto 22px;{% endif %}
+    {% if section.settings.content_alignment == 'right' %}margin-left: auto; margin-right: 0;{% endif %}
+  }
+  {% endif %}
+
+  /* ── Subtext ── */
+  .hb-section-{{ section.id }} .hb-subtext {
+    font-size: clamp(15px, 1.6vw, {{ section.settings.subtext_size }}px);
+    font-weight: 300;
+    line-height: 1.55;
+    opacity: 0.9;
+    max-width: 600px;
+    margin-bottom: 36px;
+    {% if section.settings.content_alignment == 'center' %}margin-left: auto; margin-right: auto;{% endif %}
+    {% if section.settings.content_alignment == 'right' %}margin-left: auto; margin-right: 0;{% endif %}
+  }
+
+  /* ── Button Group ── */
+  .hb-section-{{ section.id }} .hb-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    {% if section.settings.content_alignment == 'center' %}justify-content: center;{% endif %}
+    {% if section.settings.content_alignment == 'right' %}justify-content: flex-end;{% endif %}
+  }
+
+  .hb-section-{{ section.id }} .hb-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 14px 32px;
+    border-radius: {{ section.settings.btn_border_radius }}px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    white-space: nowrap;
+  }
+
+  /* Primary button */
+  .hb-section-{{ section.id }} .hb-btn--primary {
+    background: var(--hb-btn1-bg);
+    color: var(--hb-btn1-text);
+    border-color: var(--hb-btn1-bg);
+  }
+  .hb-section-{{ section.id }} .hb-btn--primary:hover {
+    filter: brightness(1.12);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  }
+
+  /* Secondary button */
+  .hb-section-{{ section.id }} .hb-btn--secondary {
+    background: var(--hb-btn2-bg);
+    color: var(--hb-btn2-text);
+    border-color: var(--hb-btn2-border);
+  }
+  .hb-section-{{ section.id }} .hb-btn--secondary:hover {
+    background: var(--hb-btn2-border);
+    color: #fff;
+    transform: translateY(-2px);
+  }
+
+  /* ── Arrow icon inside button ── */
+  .hb-btn-arrow {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  /* ── Scroll indicator ── */
+  {% if section.settings.show_scroll_indicator %}
+  .hb-section-{{ section.id }} .hb-scroll-indicator {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: var(--hb-text-color);
+    opacity: 0.6;
+    font-size: 10px;
+    font-family: 'Barlow Condensed', sans-serif;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    animation: hb-bounce 2s ease-in-out infinite;
+  }
+  .hb-section-{{ section.id }} .hb-scroll-indicator svg {
+    width: 22px;
+    height: 22px;
+  }
+  @keyframes hb-bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50%       { transform: translateX(-50%) translateY(6px); }
+  }
+  {% endif %}
+
+  /* ── Entrance Animations ── */
+  @keyframes hb-fade-up {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  {% if section.settings.enable_animations %}
+  .hb-section-{{ section.id }} .hb-eyebrow  { animation: hb-fade-up 0.6s ease both 0.1s; }
+  .hb-section-{{ section.id }} .hb-heading  { animation: hb-fade-up 0.7s ease both 0.25s; }
+  .hb-section-{{ section.id }} .hb-accent-bar{ animation: hb-fade-up 0.5s ease both 0.4s; }
+  .hb-section-{{ section.id }} .hb-subtext  { animation: hb-fade-up 0.7s ease both 0.45s; }
+  .hb-section-{{ section.id }} .hb-buttons  { animation: hb-fade-up 0.7s ease both 0.6s; }
+  {% endif %}
+
+  /* ── YouTube / Vimeo iframe background ── */
+  .hb-section-{{ section.id }} .hb-media .hb-iframe-wrap {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .hb-section-{{ section.id }} .hb-media .hb-iframe-wrap iframe {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100vw;
+    height: 56.25vw;
+    min-height: 100%;
+    min-width: 177.78%;
+    transform: translate(-50%, -50%);
+    border: 0;
+  }
+
+  /* ── Video play/pause control ── */
+  .hb-video-toggle {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    z-index: 4;
+    background: rgba(0,0,0,0.45);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #fff;
+    transition: background 0.2s;
+  }
+  .hb-video-toggle:hover { background: rgba(0,0,0,0.7); }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .hb-section-{{ section.id }} .hb-wrapper {
+      min-height: {{ section.settings.section_height_mobile }}px;
+      align-items: {{ section.settings.vertical_alignment_mobile }};
+    }
+    .hb-section-{{ section.id }} .hb-content {
+      padding: 40px 20px;
+      text-align: {{ section.settings.content_alignment_mobile }};
+      margin: 0 auto;
+      max-width: 100%;
+    }
+    .hb-section-{{ section.id }} .hb-buttons {
+      {% if section.settings.content_alignment_mobile == 'center' %}justify-content: center;{% else %}justify-content: flex-start;{% endif %}
+      {% if section.settings.stack_buttons_mobile %}flex-direction: column; width: 100%;{% endif %}
+    }
+    {% if section.settings.stack_buttons_mobile %}
+    .hb-section-{{ section.id }} .hb-btn { width: 100%; justify-content: center; }
+    {% endif %}
+    .hb-section-{{ section.id }} .hb-subtext { max-width: 100%; }
+    .hb-section-{{ section.id }} .hb-accent-bar {
+      {% if section.settings.content_alignment_mobile == 'center' %}margin: 0 auto 22px;{% else %}margin: 0 0 22px;{% endif %}
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hb-section-{{ section.id }} * { animation: none !important; transition: none !important; }
+  }
+</style>
+
+<section
+  class="hb-section-{{ section.id }}"
+  aria-label="{{ section.settings.aria_label | default: 'Hero Banner' }}"
+  role="banner"
+>
+  <div class="hb-wrapper">
+
+    {%- comment -%} ── Background media ── {%- endcomment -%}
+    <div class="hb-media" aria-hidden="true">
+
+      {%- case section.settings.background_type -%}
+
+        {%- when 'image' -%}
+          {%- if section.settings.background_image != blank -%}
+            {%- assign bg_img = section.settings.background_image -%}
+            <img
+              src="{{ bg_img | img_url: '1920x' }}"
+              srcset="
+                {{ bg_img | img_url: '640x'  }} 640w,
+                {{ bg_img | img_url: '960x'  }} 960w,
+                {{ bg_img | img_url: '1280x' }} 1280w,
+                {{ bg_img | img_url: '1920x' }} 1920w
+              "
+              sizes="100vw"
+              alt="{{ bg_img.alt | default: '' }}"
+              loading="{{ section.settings.image_loading }}"
+              width="{{ bg_img.width }}"
+              height="{{ bg_img.height }}"
+            >
+          {%- endif -%}
+
+        {%- when 'mp4' -%}
+          {%- if section.settings.background_video != blank -%}
+            <video
+              id="hb-video-{{ section.id }}"
+              autoplay muted loop playsinline
+              {% if section.settings.video_poster != blank %}
+                poster="{{ section.settings.video_poster | img_url: 'master' }}"
+              {% elsif section.settings.background_image != blank %}
+                poster="{{ section.settings.background_image | img_url: '1280x' }}"
+              {% endif %}
+            >
+              <source src="{{ section.settings.background_video }}" type="video/mp4">
+            </video>
+          {%- endif -%}
+
+        {%- when 'youtube' -%}
+          {%- if hb_yt_id != blank -%}
+            {%- comment -%}
+              Parameters:
+                autoplay=1    — starts on load (requires mute=1)
+                mute=1        — required for autoplay in Chrome/Safari
+                loop=1        — loop the video
+                playlist=ID   — required for loop to work
+                controls=0    — hide YouTube UI chrome
+                showinfo=0    — hide title bar
+                rel=0         — no related videos at end
+                modestbranding=1 — minimal YT branding
+                enablejsapi=1 — lets JS call pauseVideo() / playVideo()
+                origin=...    — security requirement for JS API
+            {%- endcomment -%}
+            {%- assign hb_yt_embed = 'https://www.youtube.com/embed/' | append: hb_yt_id | append: '?autoplay=1&mute=1&loop=1&playlist=' | append: hb_yt_id | append: '&controls=0&showinfo=0&rel=0&modestbranding=1&enablejsapi=1&playsinline=1' -%}
+            <div class="hb-iframe-wrap">
+              <iframe
+                id="hb-yt-{{ section.id }}"
+                src="{{ hb_yt_embed }}"
+                title="Background video"
+                allow="autoplay; encrypted-media"
+                allowfullscreen
+                loading="lazy"
+              ></iframe>
+            </div>
+          {%- else -%}
+            {%- comment -%} Fallback: show poster image if URL is malformed {%- endcomment -%}
+            {%- if section.settings.background_image != blank -%}
+              <img src="{{ section.settings.background_image | img_url: '1920x' }}" alt="" loading="lazy">
+            {%- endif -%}
+          {%- endif -%}
+
+        {%- when 'vimeo' -%}
+          {%- if hb_vi_id != blank -%}
+            {%- assign hb_vi_embed = 'https://player.vimeo.com/video/' | append: hb_vi_id | append: '?autoplay=1&muted=1&loop=1&background=1&autopause=0' -%}
+            <div class="hb-iframe-wrap">
+              <iframe
+                id="hb-vi-{{ section.id }}"
+                src="{{ hb_vi_embed }}"
+                title="Background video"
+                allow="autoplay; fullscreen; picture-in-picture"
+                loading="lazy"
+              ></iframe>
+            </div>
+          {%- else -%}
+            {%- if section.settings.background_image != blank -%}
+              <img src="{{ section.settings.background_image | img_url: '1920x' }}" alt="" loading="lazy">
+            {%- endif -%}
+          {%- endif -%}
+
+      {%- endcase -%}
+
+    </div>
+
+    {%- comment -%} ── Overlay ── {%- endcomment -%}
+    <div class="hb-overlay" aria-hidden="true"></div>
+
+    {%- comment -%} ── Text content ── {%- endcomment -%}
+    <div class="hb-content">
+
+      {%- if section.settings.eyebrow != blank -%}
+        <span class="hb-eyebrow">{{ section.settings.eyebrow }}</span>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <{{ section.settings.heading_tag }} class="hb-heading">
+          {{ section.settings.heading }}
+        </{{ section.settings.heading_tag }}>
+      {%- endif -%}
+
+      {%- if section.settings.show_accent_bar -%}
+        <span class="hb-accent-bar"></span>
+      {%- endif -%}
+
+      {%- if section.settings.subtext != blank -%}
+        <p class="hb-subtext">{{ section.settings.subtext }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.btn1_label != blank or section.settings.btn2_label != blank -%}
+        <div class="hb-buttons">
+
+          {%- if section.settings.btn1_label != blank -%}
+            <a
+              href="{{ section.settings.btn1_url }}"
+              class="hb-btn hb-btn--primary"
+              {% if section.settings.btn1_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+              {% if section.settings.btn1_aria != blank %}aria-label="{{ section.settings.btn1_aria }}"{% endif %}
+            >
+              {{ section.settings.btn1_label }}
+              {%- if section.settings.btn1_show_arrow -%}
+                <svg class="hb-btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              {%- endif -%}
+            </a>
+          {%- endif -%}
+
+          {%- if section.settings.btn2_label != blank -%}
+            <a
+              href="{{ section.settings.btn2_url }}"
+              class="hb-btn hb-btn--secondary"
+              {% if section.settings.btn2_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+              {% if section.settings.btn2_aria != blank %}aria-label="{{ section.settings.btn2_aria }}"{% endif %}
+            >
+              {{ section.settings.btn2_label }}
+            </a>
+          {%- endif -%}
+
+        </div>
+      {%- endif -%}
+
+    </div>{%- comment -%} /.hb-content {%- endcomment -%}
+
+    {%- comment -%} ── Video play/pause toggle (MP4, YouTube, Vimeo) ── {%- endcomment -%}
+    {%- assign hb_has_video = false -%}
+    {%- if section.settings.background_type == 'mp4' and section.settings.background_video != blank -%}
+      {%- assign hb_has_video = true -%}
+    {%- elsif section.settings.background_type == 'youtube' and hb_yt_id != blank -%}
+      {%- assign hb_has_video = true -%}
+    {%- elsif section.settings.background_type == 'vimeo' and hb_vi_id != blank -%}
+      {%- assign hb_has_video = true -%}
+    {%- endif -%}
+
+    {%- if hb_has_video and section.settings.show_video_control -%}
+      <button
+        class="hb-video-toggle"
+        id="hb-toggle-{{ section.id }}"
+        aria-label="Pause background video"
+        aria-pressed="false"
+        type="button"
+      >
+        <svg id="hb-icon-pause-{{ section.id }}" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>
+        </svg>
+        <svg id="hb-icon-play-{{ section.id }}" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none">
+          <polygon points="5,3 19,12 5,21"/>
+        </svg>
+      </button>
+    {%- endif -%}
+
+    {%- comment -%} ── Scroll indicator ── {%- endcomment -%}
+    {%- if section.settings.show_scroll_indicator -%}
+      <div class="hb-scroll-indicator" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14M5 12l7 7 7-7"/>
+        </svg>
+        {%- if section.settings.scroll_label != blank -%}
+          <span>{{ section.settings.scroll_label }}</span>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+  </div>{%- comment -%} /.hb-wrapper {%- endcomment -%}
+</section>
+
+{%- if hb_has_video and section.settings.show_video_control -%}
+<script>
+(function () {
+  var type   = {{ section.settings.background_type | json }};
+  var toggle = document.getElementById('hb-toggle-{{ section.id }}');
+  var iconP  = document.getElementById('hb-icon-pause-{{ section.id }}');
+  var iconPl = document.getElementById('hb-icon-play-{{ section.id }}');
+  if (!toggle) return;
+
+  var paused  = false;
+  var ytPlayer, viPlayer;
+
+  /* ── Helper: update button state ── */
+  function setPlaying(isPlaying) {
+    paused = !isPlaying;
+    iconP.style.display  = isPlaying ? '' : 'none';
+    iconPl.style.display = isPlaying ? 'none' : '';
+    toggle.setAttribute('aria-label', isPlaying ? 'Pause background video' : 'Play background video');
+    toggle.setAttribute('aria-pressed', isPlaying ? 'false' : 'true');
+  }
+
+  /* ══ MP4 ══════════════════════════════════════════════════ */
+  if (type === 'mp4') {
+    var video = document.getElementById('hb-video-{{ section.id }}');
+    if (!video) return;
+    /* Respect prefers-reduced-motion */
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      video.pause(); setPlaying(false);
+    }
+    toggle.addEventListener('click', function () {
+      if (video.paused) { video.play();  setPlaying(true);  }
+      else              { video.pause(); setPlaying(false); }
+    });
+  }
+
+  /* ══ YOUTUBE — YouTube IFrame Player API ══════════════════ */
+  else if (type === 'youtube') {
+    /* Load YT IFrame API only once per page */
+    if (!window.YT) {
+      var tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+    }
+
+    function initYT() {
+      ytPlayer = new YT.Player('hb-yt-{{ section.id }}', {
+        events: {
+          onReady: function (e) {
+            /* Respect prefers-reduced-motion */
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              e.target.pauseVideo(); setPlaying(false);
+            }
+          }
+        }
+      });
+    }
+
+    /* If API already loaded, init immediately; else wait for callback */
+    if (window.YT && window.YT.Player) {
+      initYT();
+    } else {
+      var prevCallback = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () {
+        if (prevCallback) prevCallback();
+        initYT();
+      };
+    }
+
+    toggle.addEventListener('click', function () {
+      if (!ytPlayer) return;
+      if (paused) { ytPlayer.playVideo();  setPlaying(true);  }
+      else        { ytPlayer.pauseVideo(); setPlaying(false); }
+    });
+  }
+
+  /* ══ VIMEO — Vimeo Player SDK ═════════════════════════════ */
+  else if (type === 'vimeo') {
+    /* Load Vimeo SDK only once per page */
+    if (!window.Vimeo) {
+      var tag = document.createElement('script');
+      tag.src = 'https://player.vimeo.com/api/player.js';
+      tag.onload = function () { initVimeo(); };
+      document.head.appendChild(tag);
+    } else {
+      initVimeo();
+    }
+
+    function initVimeo() {
+      var iframe = document.getElementById('hb-vi-{{ section.id }}');
+      if (!iframe || !window.Vimeo) return;
+      viPlayer = new Vimeo.Player(iframe);
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        viPlayer.pause(); setPlaying(false);
+      }
+    }
+
+    toggle.addEventListener('click', function () {
+      if (!viPlayer) return;
+      if (paused) { viPlayer.play();  setPlaying(true);  }
+      else        { viPlayer.pause(); setPlaying(false); }
+    });
+  }
+
+})();
+</script>
+{%- endif -%}
+
+
+{% schema %}
+{
+  "name": "Hero Banner",
+  "tag": "section",
+  "class": "hero-banner-section",
+  "settings": [
+
+    {
+      "type": "header",
+      "content": "🖼️ Background Media"
+    },
+    {
+      "type": "select",
+      "id": "background_type",
+      "label": "Background type",
+      "options": [
+        { "value": "image",   "label": "Image" },
+        { "value": "mp4",     "label": "Self-hosted video (MP4)" },
+        { "value": "youtube", "label": "YouTube video" },
+        { "value": "vimeo",   "label": "Vimeo video" }
+      ],
+      "default": "image",
+      "info": "Choose your background media type. For YouTube/Vimeo, paste the URL below."
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Background image",
+      "info": "Used when type = Image, or as a fallback/poster for video types."
+    },
+    {
+      "type": "url",
+      "id": "background_video",
+      "label": "MP4 video URL",
+      "info": "Upload your video in Shopify Admin → Content → Files, then paste the URL here. Only used when type = Self-hosted MP4."
+    },
+    {
+      "type": "text",
+      "id": "youtube_url",
+      "label": "YouTube URL",
+      "placeholder": "https://www.youtube.com/watch?v=XXXXXXXXXXX",
+      "info": "Supports youtube.com/watch?v= and youtu.be/ short links. Only used when type = YouTube."
+    },
+    {
+      "type": "text",
+      "id": "vimeo_url",
+      "label": "Vimeo URL",
+      "placeholder": "https://vimeo.com/123456789",
+      "info": "Standard vimeo.com video URL. Only used when type = Vimeo."
+    },
+    {
+      "type": "image_picker",
+      "id": "video_poster",
+      "label": "Video poster image (MP4 only)",
+      "info": "Shown while the MP4 loads. Falls back to Background image if left blank."
+    },
+    {
+      "type": "select",
+      "id": "image_loading",
+      "label": "Image loading priority",
+      "options": [
+        { "value": "eager",  "label": "Eager (above the fold)" },
+        { "value": "lazy",   "label": "Lazy (below the fold)" }
+      ],
+      "default": "eager"
+    },
+    {
+      "type": "range",
+      "id": "media_focal_x",
+      "min": 0, "max": 100, "step": 5, "unit": "%",
+      "label": "Focal point — horizontal",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "media_focal_y",
+      "min": 0, "max": 100, "step": 5, "unit": "%",
+      "label": "Focal point — vertical",
+      "default": 50
+    },
+
+    {
+      "type": "header",
+      "content": "🌑 Overlay & Accessibility"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay colour",
+      "default": "#000000",
+      "info": "Tint applied over the background for text contrast."
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0, "max": 95, "step": 5, "unit": "%",
+      "label": "Overlay opacity",
+      "default": 45,
+      "info": "Minimum 45% recommended for WCAG AA contrast on white text."
+    },
+    {
+      "type": "text",
+      "id": "overlay_gradient",
+      "label": "Override with CSS gradient (optional)",
+      "placeholder": "linear-gradient(90deg, rgba(0,0,0,.7) 40%, transparent 100%)",
+      "info": "Leave blank to use a solid colour overlay. When set, this overrides the solid overlay above."
+    },
+    {
+      "type": "text",
+      "id": "aria_label",
+      "label": "Section ARIA label",
+      "default": "Hero Banner",
+      "info": "Screen-reader label for the banner landmark."
+    },
+
+    {
+      "type": "header",
+      "content": "📐 Layout & Dimensions"
+    },
+    {
+      "type": "range",
+      "id": "section_height",
+      "min": 300, "max": 900, "step": 20, "unit": "px",
+      "label": "Section height — desktop",
+      "default": 620
+    },
+    {
+      "type": "range",
+      "id": "section_height_mobile",
+      "min": 300, "max": 700, "step": 20, "unit": "px",
+      "label": "Section height — mobile",
+      "default": 480
+    },
+    {
+      "type": "select",
+      "id": "vertical_alignment",
+      "label": "Content vertical alignment — desktop",
+      "options": [
+        { "value": "flex-start", "label": "Top" },
+        { "value": "center",     "label": "Center" },
+        { "value": "flex-end",   "label": "Bottom" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "vertical_alignment_mobile",
+      "label": "Content vertical alignment — mobile",
+      "options": [
+        { "value": "flex-start", "label": "Top" },
+        { "value": "center",     "label": "Center" },
+        { "value": "flex-end",   "label": "Bottom" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "Text alignment — desktop",
+      "options": [
+        { "value": "left",   "label": "Left" },
+        { "value": "center", "label": "Centre" },
+        { "value": "right",  "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment_mobile",
+      "label": "Text alignment — mobile",
+      "options": [
+        { "value": "left",   "label": "Left" },
+        { "value": "center", "label": "Centre" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "content_max_width",
+      "min": 400, "max": 1200, "step": 40, "unit": "px",
+      "label": "Content max-width",
+      "default": 760
+    },
+    {
+      "type": "range",
+      "id": "content_padding_h",
+      "min": 16, "max": 120, "step": 8, "unit": "px",
+      "label": "Content padding — horizontal",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "content_padding_v",
+      "min": 24, "max": 120, "step": 8, "unit": "px",
+      "label": "Content padding — vertical",
+      "default": 64
+    },
+
+    {
+      "type": "header",
+      "content": "✏️ Text Content"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text colour",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent colour",
+      "default": "#FF6B2B",
+      "info": "Used for eyebrow text, accent bar, and hover states."
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow / pre-heading",
+      "placeholder": "SAV Camping-Car"
+    },
+    {
+      "type": "checkbox",
+      "id": "eyebrow_tag_style",
+      "label": "Display eyebrow as tag pill",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading HTML tag",
+      "options": [
+        { "value": "h1", "label": "H1 (main page title)" },
+        { "value": "h2", "label": "H2" },
+        { "value": "p",  "label": "Paragraph" }
+      ],
+      "default": "h1"
+    },
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "<p>Le spécialiste de l'aménagement de véhicules de loisirs et professionnels</p>"
+    },
+    {
+      "type": "select",
+      "id": "heading_transform",
+      "label": "Heading text transform",
+      "options": [
+        { "value": "none",       "label": "None" },
+        { "value": "uppercase",  "label": "Uppercase" },
+        { "value": "capitalize", "label": "Capitalise" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "min": 24, "max": 72, "step": 2, "unit": "px",
+      "label": "Heading size — mobile min",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "heading_size_fluid",
+      "min": 3, "max": 8, "step": 0.5, "unit": "vw",
+      "label": "Heading size — fluid (vw)",
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "min": 48, "max": 120, "step": 4, "unit": "px",
+      "label": "Heading size — desktop max",
+      "default": 72
+    },
+    {
+      "type": "checkbox",
+      "id": "show_accent_bar",
+      "label": "Show accent bar under heading",
+      "default": true
+    },
+    {
+      "type": "richtext",
+      "id": "subtext",
+      "label": "Subtext / description",
+      "default": "<p>Aménagement, accessoires, réparations et devis sur mesure pour camping-cars, caravanes et bateaux.</p>"
+    },
+    {
+      "type": "range",
+      "id": "subtext_size",
+      "min": 14, "max": 24, "step": 1, "unit": "px",
+      "label": "Subtext font size — desktop max",
+      "default": 18
+    },
+
+    {
+      "type": "header",
+      "content": "🔘 Primary Button"
+    },
+    {
+      "type": "text",
+      "id": "btn1_label",
+      "label": "Button 1 label",
+      "default": "Nos produits"
+    },
+    {
+      "type": "url",
+      "id": "btn1_url",
+      "label": "Button 1 link"
+    },
+    {
+      "type": "color",
+      "id": "btn1_bg_color",
+      "label": "Button 1 background",
+      "default": "#FF6B2B"
+    },
+    {
+      "type": "color",
+      "id": "btn1_text_color",
+      "label": "Button 1 text colour",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "checkbox",
+      "id": "btn1_show_arrow",
+      "label": "Show arrow icon",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "btn1_new_tab",
+      "label": "Open in new tab",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "btn1_aria",
+      "label": "Button 1 ARIA label",
+      "info": "For screen readers. Leave blank to use button label."
+    },
+
+    {
+      "type": "header",
+      "content": "🔲 Secondary Button"
+    },
+    {
+      "type": "text",
+      "id": "btn2_label",
+      "label": "Button 2 label",
+      "default": "Contactez-nous"
+    },
+    {
+      "type": "url",
+      "id": "btn2_url",
+      "label": "Button 2 link"
+    },
+    {
+      "type": "color",
+      "id": "btn2_text_color",
+      "label": "Button 2 text colour",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "btn2_border_color",
+      "label": "Button 2 border / hover fill",
+      "default": "#00AEEF"
+    },
+    {
+      "type": "checkbox",
+      "id": "btn2_new_tab",
+      "label": "Open in new tab",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "btn2_aria",
+      "label": "Button 2 ARIA label",
+      "info": "For screen readers. Leave blank to use button label."
+    },
+
+    {
+      "type": "header",
+      "content": "💅 Buttons Style"
+    },
+    {
+      "type": "range",
+      "id": "btn_border_radius",
+      "min": 0, "max": 40, "step": 2, "unit": "px",
+      "label": "Button border radius",
+      "default": 4
+    },
+    {
+      "type": "checkbox",
+      "id": "stack_buttons_mobile",
+      "label": "Stack buttons full-width on mobile",
+      "default": true
+    },
+
+    {
+      "type": "header",
+      "content": "✨ Extras"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_animations",
+      "label": "Enable entrance animations",
+      "default": true,
+      "info": "Automatically disabled for visitors who prefer reduced motion."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_scroll_indicator",
+      "label": "Show scroll indicator arrow",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "scroll_label",
+      "label": "Scroll indicator label",
+      "placeholder": "Scroll"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_video_control",
+      "label": "Show video play/pause control",
+      "default": true,
+      "info": "Accessible button to stop autoplay video. WCAG 2.1 AA requires pausing moving content."
+    }
+
+  ],
+  "presets": [
+    {
+      "name": "Hero Banner",
+      "settings": {
+        "background_type": "image",        "overlay_opacity": 45,
+        "section_height": 620,
+        "content_alignment": "left",
+        "heading": "<p>Le spécialiste de l'aménagement de véhicules de loisirs et professionnels</p>",
+        "eyebrow": "SAV Camping-Car",
+        "btn1_label": "Nos produits",
+        "btn2_label": "Contactez-nous"
+      }
+    }
+  ]
+}
+{% endschema %}
